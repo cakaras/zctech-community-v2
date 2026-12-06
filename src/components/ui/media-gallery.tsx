@@ -5,17 +5,17 @@ import { Film, Image as ImageIcon } from 'lucide-react';
 
 export function MediaGallery() {
   const photos = [
-    { src: '/kegiatan/img-01.jpg', title: 'Workshop Bug Bounty Live', tag: 'Workshop', col: 'md:col-span-1' },
-    { src: '/kegiatan/img-02.jpg', title: 'Sesi Diskusi Keamanan Siber', tag: 'Discussion', col: 'md:col-span-1' },
-    { src: '/kegiatan/img-03.jpg', title: 'Hands-on Pentest Lab', tag: 'Hands-on Lab', col: 'md:col-span-1' },
-    { src: '/kegiatan/img-04.jpg', title: 'Pelatihan Malware Analysis', tag: 'Training', col: 'md:col-span-2' },
-    { src: '/kegiatan/img-05.jpg', title: 'Sharing Session Industri', tag: 'Sharing', col: 'md:col-span-1' },
-    { src: '/kegiatan/img-06.jpg', title: 'CTF Competition Mentoring', tag: 'CTF Contest', col: 'md:col-span-1' },
-    { src: '/kegiatan/img-07.jpg', title: 'Gathering Anggota Komunitas', tag: 'Meetup', col: 'md:col-span-2' },
-    { src: '/kegiatan/img-08.jpg', title: 'Persiapan Security Audit', tag: 'Audit Lab', col: 'md:col-span-1' },
-    { src: '/kegiatan/img-09.jpg', title: 'Networking & Synergy', tag: 'Networking', col: 'md:col-span-1' },
-    { src: '/kegiatan/img-10.jpg', title: 'Sesi Tanya Jawab Ekspertis', tag: 'Q&A Session', col: 'md:col-span-1' },
-    { src: '/kegiatan/img-11.jpg', title: 'Foto Bersama Komunitas ZCTech', tag: 'Community Photo', col: 'md:col-span-3' },
+    { src: '/kegiatan/img-01.jpg', title: 'Persiapan Panggung Seminar Cyber Security', tag: 'Persiapan', col: 'md:col-span-1' },
+    { src: '/kegiatan/img-02.jpg', title: 'Foto Bersama Peserta Seminar', tag: 'Dokumentasi', col: 'md:col-span-1' },
+    { src: '/kegiatan/img-03.jpg', title: 'Dokumentasi Bersama Peserta', tag: 'Dokumentasi', col: 'md:col-span-1' },
+    { src: '/kegiatan/img-04.jpg', title: 'Foto Bersama Pemateri & Peserta', tag: 'Dokumentasi', col: 'md:col-span-2' },
+    { src: '/kegiatan/img-05.jpg', title: 'Pemaparan Materi Seminar', tag: 'Seminar', col: 'md:col-span-1' },
+    { src: '/kegiatan/img-06.jpg', title: 'Sesi Pemaparan oleh Pemateri', tag: 'Seminar', col: 'md:col-span-1' },
+    { src: '/kegiatan/img-07.jpg', title: 'Peserta Menyimak Materi', tag: 'Peserta', col: 'md:col-span-2' },
+    { src: '/kegiatan/img-08.jpg', title: 'Materi Jenis-jenis Hacker', tag: 'Materi', col: 'md:col-span-1' },
+    { src: '/kegiatan/img-09.jpg', title: 'Suasana Seminar dari Sisi Peserta', tag: 'Peserta', col: 'md:col-span-1' },
+    { src: '/kegiatan/img-10.jpg', title: 'Pemateri & Moderator di Panggung', tag: 'Seminar', col: 'md:col-span-1' },
+    { src: '/kegiatan/img-11.jpg', title: 'Antusiasme Peserta Seminar', tag: 'Peserta', col: 'md:col-span-3' },
   ];
 
   return (

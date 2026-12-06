@@ -11,15 +11,15 @@ interface FadeInProps {
 }
 
 export function FadeIn({ children, className, direction = 'up', delay = 0 }: FadeInProps) {
-  const x = direction === 'left' ? -20 : direction === 'right' ? 20 : 0;
-  const y = direction === 'up' ? 20 : 0;
+  const x = direction === 'left' ? -70 : direction === 'right' ? 70 : 0;
+  const y = direction === 'up' ? 40 : 0;
 
   return (
     <motion.div
-      initial={{ opacity: 0, x, y }}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      transition={{ delay, duration: 0.5 }}
-      viewport={{ once: true }}
+      initial={{ opacity: 0, x, y, filter: 'blur(10px)' }}
+      whileInView={{ opacity: 1, x: 0, y: 0, filter: 'blur(0px)' }}
+      transition={{ delay, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.2 }}
       className={className}
     >
       {children}

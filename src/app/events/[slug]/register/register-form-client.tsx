@@ -24,7 +24,7 @@ import {
 import type { Event } from '@/lib/types';
 import type { EventRegistration } from '@/lib/db';
 import { REGISTERED_SCHOOLS } from '@/lib/content';
-import { formatEventFullDateWITA, formatDateTimeWITA } from '@/lib/date';
+import { formatEventFullDateWITA, formatDateTimeWITA, formatEventTimeRangeWITA } from '@/lib/date';
 
 export function RegisterFormClient({
   event,
@@ -186,7 +186,7 @@ export function RegisterFormClient({
                   </div>
                   <h2 className="mt-4 text-2xl sm:text-3xl font-black tracking-tight">{ticketResult.eventTitle}</h2>
                   <p className="mt-1 text-xs sm:text-sm text-emerald-200">
-                    Cybersecurity & IT Infrastructure Awareness for the Future Generation
+                    {event.description}
                   </p>
                 </div>
 
@@ -242,7 +242,7 @@ export function RegisterFormClient({
                         <Clock className="h-4 w-4 text-emerald-500 shrink-0" />
                         <div>
                           <span className="text-[11px] text-muted-foreground block">Waktu Acara</span>
-                          <span className="font-bold text-foreground">14.00 - 16.30 WITA</span>
+                          <span className="font-bold text-foreground">{formatEventTimeRangeWITA(event.eventDate, event.endDate)}</span>
                         </div>
                       </div>
                       <div className="sm:col-span-2 flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 p-3">
@@ -357,7 +357,7 @@ export function RegisterFormClient({
                       </span>
                       <span className="inline-flex items-center gap-1 font-medium">
                         <Clock className="h-3.5 w-3.5 text-emerald-500" />
-                        14.00 - 16.30 WITA
+                        {formatEventTimeRangeWITA(event.eventDate, event.endDate)}
                       </span>
                       <span className="inline-flex items-center gap-1 font-medium">
                         <MapPin className="h-3.5 w-3.5 text-emerald-500" />

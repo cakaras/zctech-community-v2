@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, MapPin } from 'lucide-react';
-import { events, siteConfig, getEventEffectiveStatus, isEventRegistrationClosed } from '@/lib/content';
+import { siteConfig, getEventEffectiveStatus, isEventRegistrationClosed } from '@/lib/content';
+import type { Event } from '@/lib/types';
 import { formatEventWithTimeWITA } from '@/lib/date';
+import { Reveal } from '@/components/ui/reveal';
 
-function getNearestUpcoming() {
+function getNearestUpcoming(events: Event[]) {
   return events
     .filter((e) => getEventEffectiveStatus(e) !== 'completed')
     .sort((a, b) => new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime())[0];
@@ -40,8 +42,8 @@ function useCountdown(target: string) {
   return timeLeft;
 }
 
-export function EventCountdown() {
-  const event = getNearestUpcoming();
+export function EventCountdown({ events }: { events: Event[] }) {
+  const event = getNearestUpcoming(events);
   const { days, hours, minutes, seconds } = useCountdown(event?.eventDate ?? '');
   const [quotaData, setQuotaData] = useState<{
     isQuotaFull: boolean;
@@ -67,15 +69,16 @@ export function EventCountdown() {
   const formatDate = (iso: string) => formatEventWithTimeWITA(iso);
 
   return (
-    <section className="w-full bg-background px-4 py-24 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl rounded-3xl border border-border bg-gradient-to-br from-emerald-500/10 to-background p-8 sm:p-12 dark:from-emerald-950/30">
+    <section className="w-full px-4 py-24 sm:px-6 lg:px-8">
+      <Reveal direction="zoom" duration={0.9} className="mx-auto max-w-4xl rounded-3xl border border-border bg-gradient-to-br from-emerald-500/10 to-background p-8 sm:p-12 dark:from-emerald-950/30">
         <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-300">
           <Calendar className="h-3.5 w-3.5" />
           Event Terdekat
         </div>
 
-        <h2 className="text-2xl font-bold text-foreground sm:text-4xl">{event.title}</h2>
+        <Reveal direction="blur" delay={0.15}><h2 className="text-2xl font-bold text-foreground sm:text-4xl">{event.title}</h2></Reveal>
 
+        <Reveal delay={0.3}>
         <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -91,6 +94,7 @@ export function EventCountdown() {
             </div>
           )}
         </div>
+        </Reveal>
 
         <div className="mt-8 grid grid-cols-4 gap-3 sm:gap-6">
           {[
@@ -98,9 +102,13 @@ export function EventCountdown() {
             { value: hours, label: 'Jam' },
             { value: minutes, label: 'Menit' },
             { value: seconds, label: 'Detik' },
-          ].map((item) => (
+          ].map((item, i) => (
             <motion.div
               key={item.label}
+              initial={{ opacity: 0, y: 30, scale: 0.8 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.4 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-col items-center rounded-2xl border border-border bg-muted p-3 sm:p-5"
             >
               <span className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-300 sm:text-4xl">
@@ -113,6 +121,7 @@ export function EventCountdown() {
           ))}
         </div>
 
+        <Reveal delay={0.8} direction="zoom">
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           {isClosed ? (
             <Link
@@ -136,7 +145,8 @@ export function EventCountdown() {
             Detail Kegiatan
           </Link>
         </div>
-      </div>
+        </Reveal>
+      </Reveal>
     </section>
   );
 }

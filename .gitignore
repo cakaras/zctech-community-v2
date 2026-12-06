@@ -42,3 +42,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# upload lokal (jika MinIO belum dipakai)
+/data/uploads/
+
+# contoh env boleh di-commit
+!.env.example

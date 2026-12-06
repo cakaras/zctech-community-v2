@@ -13,7 +13,7 @@ const navLinks = [
   { href: '/about', label: 'Tentang' },
   { href: '/events', label: 'Kegiatan' },
   { href: '/blog', label: 'Blog' },
-  { href: '/contact', label: 'Kontak' },
+  { href: '/leaderboard', label: 'Leaderboard' },
 ];
 
 export function Navbar() {

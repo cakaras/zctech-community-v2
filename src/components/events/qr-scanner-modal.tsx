@@ -23,6 +23,8 @@ interface QrScannerModalProps {
   isOpen: boolean;
   onClose: () => void;
   pin: string;
+  /** Bila diisi, hanya tiket milik kegiatan ini yang diterima. */
+  eventSlug?: string;
   onCheckInSuccess?: (reg: EventRegistration) => void;
 }
 
@@ -139,7 +141,7 @@ function extractTicketId(rawText: string): string {
   return trimmed.toUpperCase();
 }
 
-export function QrScannerModal({ isOpen, onClose, pin, onCheckInSuccess }: QrScannerModalProps) {
+export function QrScannerModal({ isOpen, onClose, pin, eventSlug, onCheckInSuccess }: QrScannerModalProps) {
   const [cameraActive, setCameraActive] = useState(false);
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
   const [availableCameras, setAvailableCameras] = useState<Array<{ id: string; label: string }>>([]);
@@ -265,7 +267,7 @@ export function QrScannerModal({ isOpen, onClose, pin, onCheckInSuccess }: QrSca
             'Content-Type': 'application/json',
             'x-admin-pin': effectivePin,
           },
-          body: JSON.stringify({ ticketId }),
+          body: JSON.stringify({ ticketId, eventSlug }),
         });
 
         const data = await res.json();
@@ -326,7 +328,7 @@ export function QrScannerModal({ isOpen, onClose, pin, onCheckInSuccess }: QrSca
         }
       }
     },
-    [pin, soundEnabled, autoNext, scanSpeed, onCheckInSuccess, resumeScanning]
+    [pin, eventSlug, soundEnabled, autoNext, scanSpeed, onCheckInSuccess, resumeScanning]
   );
 
   // Simpan processTicket dalam ref agar re-render tidak menyebabkan kamera restart

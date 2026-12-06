@@ -3,9 +3,8 @@ import { Inter, Geist } from 'next/font/google';
 import './globals.css';
 import { clsx } from 'clsx';
 import { ThemeProvider } from '@/components/shared/theme-provider';
-import { Navbar } from '@/components/shared/navbar';
+import { SiteShell } from '@/components/shared/site-shell';
 import { Footer } from '@/components/shared/footer';
-import { EventPopup } from '@/components/shared/event-popup';
 import { siteConfig } from '@/lib/content';
 import { cn } from "@/lib/utils";
 
@@ -49,10 +48,7 @@ export default function RootLayout({
         )}
       >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <Navbar />
-          <main className="pt-16">{children}</main>
-          <Footer />
-          <EventPopup />
+          <SiteShell footer={<Footer />}>{children}</SiteShell>
         </ThemeProvider>
       </body>
     </html>

@@ -6,17 +6,17 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function CircularGallery() {
   const images = [
-    { src: '/kegiatan/img-01.jpg', title: 'Live Bug Bounty Workshop', tag: 'Workshop' },
-    { src: '/kegiatan/img-02.jpg', title: 'Community Tech Meetup', tag: 'Meetup' },
-    { src: '/kegiatan/img-03.jpg', title: 'Hands-on Pentest Lab', tag: 'Hands-on' },
-    { src: '/kegiatan/img-04.jpg', title: 'Malware Analysis Training', tag: 'Training' },
-    { src: '/kegiatan/img-05.jpg', title: 'Sharing Session Industri', tag: 'Sharing' },
-    { src: '/kegiatan/img-06.jpg', title: 'CTF Competition Mentoring', tag: 'Mentoring' },
-    { src: '/kegiatan/img-07.jpg', title: 'Gathering Anggota Komunitas', tag: 'Gathering' },
-    { src: '/kegiatan/img-08.jpg', title: 'Persiapan Security Audit', tag: 'Audit' },
-    { src: '/kegiatan/img-09.jpg', title: 'Networking & Synergy', tag: 'Network' },
-    { src: '/kegiatan/img-10.jpg', title: 'Sesi Tanya Jawab Ekspertis', tag: 'Q&A' },
-    { src: '/kegiatan/img-11.jpg', title: 'Foto Bersama Komunitas ZCTech', tag: 'Photo' },
+    { src: '/kegiatan/img-01.jpg', title: 'Persiapan Panggung Seminar Cyber Security', tag: 'Persiapan' },
+    { src: '/kegiatan/img-02.jpg', title: 'Foto Bersama Peserta Seminar', tag: 'Dokumentasi' },
+    { src: '/kegiatan/img-03.jpg', title: 'Dokumentasi Bersama Peserta', tag: 'Dokumentasi' },
+    { src: '/kegiatan/img-04.jpg', title: 'Foto Bersama Pemateri & Peserta', tag: 'Dokumentasi' },
+    { src: '/kegiatan/img-05.jpg', title: 'Pemaparan Materi Seminar', tag: 'Seminar' },
+    { src: '/kegiatan/img-06.jpg', title: 'Sesi Pemaparan oleh Pemateri', tag: 'Seminar' },
+    { src: '/kegiatan/img-07.jpg', title: 'Peserta Menyimak Materi', tag: 'Peserta' },
+    { src: '/kegiatan/img-08.jpg', title: 'Materi Jenis-jenis Hacker', tag: 'Materi' },
+    { src: '/kegiatan/img-09.jpg', title: 'Suasana Seminar dari Sisi Peserta', tag: 'Peserta' },
+    { src: '/kegiatan/img-10.jpg', title: 'Pemateri & Moderator di Panggung', tag: 'Seminar' },
+    { src: '/kegiatan/img-11.jpg', title: 'Antusiasme Peserta Seminar', tag: 'Peserta' },
   ];
 
   const [activeIndex, setActiveIndex] = useState(0);

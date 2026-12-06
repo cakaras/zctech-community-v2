@@ -1,10 +1,15 @@
 import { MetadataRoute } from 'next';
-import { events, posts, siteConfig } from '@/lib/content';
+import { siteConfig } from '@/lib/content';
+import { getEvents } from '@/lib/events-store';
+import { getPosts } from '@/lib/posts-store';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [posts, events] = await Promise.all([getPosts(), getEvents()]);
   const base = siteConfig.url;
 
-  const routes = ['', '/about', '/events', '/blog', '/contact'].map((path) => ({
+  const routes = ['', '/about', '/events', '/blog', '/leaderboard'].map((path) => ({
     url: `${base}${path}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,

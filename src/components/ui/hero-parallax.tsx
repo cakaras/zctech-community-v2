@@ -20,21 +20,21 @@ export const HeroParallax = ({
   }[];
 }) => {
   const defaultProducts = [
-    { title: 'Live Bug Bounty Workshop', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-01.jpg' },
-    { title: 'Community Tech Meetup', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-02.jpg' },
-    { title: 'Hands-on Pentest Lab', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-03.jpg' },
-    { title: 'Malware Analysis Sharing', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-04.jpg' },
-    { title: 'Sharing Session Industri', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-05.jpg' },
-    { title: 'Diskusi & Mentoring Komunitas', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-06.jpg' },
-    { title: 'Gathering Anggota Komunitas', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-07.jpg' },
-    { title: 'Persiapan Security Audit', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-08.jpg' },
-    { title: 'Networking & Synergy', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-09.jpg' },
-    { title: 'Sesi Tanya Jawab Ekspertis', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-10.jpg' },
-    { title: 'Foto Bersama Komunitas ZCTech', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-11.jpg' },
-    { title: 'Cybersecurity Workshop', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-01.jpg' },
-    { title: 'Ethical Hacking Lab', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-02.jpg' },
-    { title: 'Community Gathering', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-03.jpg' },
-    { title: 'Tech Talent Ecosystem', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-04.jpg' },
+    { title: 'Persiapan Panggung Seminar Cyber Security', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-01.jpg' },
+    { title: 'Foto Bersama Peserta Seminar', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-02.jpg' },
+    { title: 'Dokumentasi Bersama Peserta', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-03.jpg' },
+    { title: 'Foto Bersama Pemateri & Peserta', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-04.jpg' },
+    { title: 'Pemaparan Materi Seminar', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-05.jpg' },
+    { title: 'Sesi Pemaparan oleh Pemateri', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-06.jpg' },
+    { title: 'Peserta Menyimak Materi', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-07.jpg' },
+    { title: 'Materi Jenis-jenis Hacker', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-08.jpg' },
+    { title: 'Suasana Seminar dari Sisi Peserta', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-09.jpg' },
+    { title: 'Pemateri & Moderator di Panggung', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-10.jpg' },
+    { title: 'Antusiasme Peserta Seminar', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-11.jpg' },
+    { title: 'Introducing to Bug Bounty: Hunting for Treasure', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-01.jpg' },
+    { title: 'Komunitas ZCTech Berkumpul', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-02.jpg' },
+    { title: 'Momen Kebersamaan Peserta', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-03.jpg' },
+    { title: 'Dokumentasi Seminar Cyber Security', link: 'https://discord.gg/s67RfATTBk', thumbnail: '/kegiatan/img-04.jpg' },
   ];
 
   const items = products && products.length >= 15 ? products : defaultProducts;
@@ -119,6 +119,11 @@ export const HeroParallax = ({
           ))}
         </motion.div>
       </motion.div>
+      {/* soft fade so the photo rows melt into the next section instead of being cut off */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-56 bg-gradient-to-b from-transparent via-background/70 to-background sm:h-72"
+      />
     </div>
   );
 };

@@ -164,3 +164,72 @@
 #interactive-qr-reader canvas#qr-canvas {
   display: none !important;
 }
+/* HUD / cyber styling shared by the Pilar → Galeri block */
+@keyframes hud-scan {
+  0% { transform: translateY(-110%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(1100%); opacity: 0; }
+}
+.hud-scan-line {
+  animation: hud-scan 2.6s linear infinite;
+}
+
+/* ambient drift for the scroll backdrop, keeps it alive even between scrolls */
+@keyframes sb-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3vw, -2vh, 0) scale(1.08); }
+}
+@keyframes sb-twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.sb-drift { animation: sb-drift 18s ease-in-out infinite; }
+.sb-twinkle { animation: sb-twinkle 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sb-drift, .sb-twinkle { animation: none; }
+}
+
+/* About page backdrop */
+@keyframes about-wave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes about-wave-rev { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes about-spin { to { transform: rotate(360deg); } }
+@keyframes about-grid { from { background-position-y: 0; } to { background-position-y: 64px; } }
+@keyframes about-rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate3d(var(--sway), -55vh, 0) scale(1); }
+  88% { opacity: 0.8; }
+  100% { transform: translate3d(calc(var(--sway) * -1), -110vh, 0) scale(0.7); opacity: 0; }
+}
+.about-wave { animation: about-wave 30s linear infinite; will-change: transform; }
+.about-wave-rev { animation: about-wave-rev 30s linear infinite; will-change: transform; }
+.about-spin { animation: about-spin 40s linear infinite; }
+.about-rise { animation: about-rise 20s ease-in-out infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .about-wave, .about-wave-rev, .about-spin, .about-rise { animation: none; }
+}
+
+/* Latar animasi halaman Kegiatan / Blog (src/components/ui/page-backdrop.tsx) */
+@keyframes pb-float-a { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(9vw, 7vh, 0) scale(1.18); } }
+@keyframes pb-float-b { 0%, 100% { transform: translate3d(0, 0, 0) scale(1.06); } 50% { transform: translate3d(-11vw, -6vh, 0) scale(0.88); } }
+@keyframes pb-float-c { 0%, 100% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(7vw, -9vh, 0); } 66% { transform: translate3d(-6vw, 6vh, 0); } }
+@keyframes pb-sweep { from { transform: translateX(-70%) skewX(-20deg); } to { transform: translateX(170%) skewX(-20deg); } }
+@keyframes pb-spin { to { transform: rotate(360deg); } }
+@keyframes pb-twinkle { 0%, 100% { opacity: 0.12; transform: scale(0.7); } 50% { opacity: 0.95; transform: scale(1.25); } }
+@keyframes pb-rise {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: var(--o, 0.5); }
+  90% { opacity: var(--o, 0.5); }
+  100% { transform: translate3d(var(--sway, 24px), -118vh, 0) rotate(var(--rot, 0deg)); opacity: 0; }
+}
+.pb-float-a { animation: pb-float-a 26s ease-in-out infinite; will-change: transform; }
+.pb-float-b { animation: pb-float-b 32s ease-in-out infinite; will-change: transform; }
+.pb-float-c { animation: pb-float-c 38s ease-in-out infinite; will-change: transform; }
+.pb-sweep { animation: pb-sweep 22s linear infinite; will-change: transform; }
+.pb-spin { animation: pb-spin 70s linear infinite; will-change: transform; }
+.pb-twinkle { animation: pb-twinkle 4.5s ease-in-out infinite; }
+.pb-rise { animation: pb-rise 22s linear infinite; will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) {
+  .pb-float-a, .pb-float-b, .pb-float-c, .pb-sweep, .pb-spin, .pb-twinkle, .pb-rise { animation: none; }
+}

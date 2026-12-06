@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Calendar, Clock, MapPin, Users } from 'lucide-react';
 import { JsonLd } from '@/components/shared/json-ld';
 import { CopyButton } from '@/components/shared/copy-button';
-import { events, siteConfig, getEventEffectiveStatus, isEventRegistrationClosed } from '@/lib/content';
+import { siteConfig, getEventEffectiveStatus, isEventRegistrationClosed } from '@/lib/content';
+import { getEventBySlug } from '@/lib/events-store';
 import { getRegistrationCountByEvent } from '@/lib/db';
 import { formatEventWithTimeWITA } from '@/lib/date';
 
@@ -15,7 +16,7 @@ export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const event = events.find((e) => e.slug === slug);
+  const event = await getEventBySlug(slug);
   if (!event) return { title: 'Kegiatan tidak ditemukan' };
   return {
     title: event.title,
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function EventDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const event = events.find((e) => e.slug === slug);
+  const event = await getEventBySlug(slug);
   if (!event) notFound();
 
   const effectiveStatus = getEventEffectiveStatus(event);

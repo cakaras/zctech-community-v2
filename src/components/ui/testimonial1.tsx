@@ -153,13 +153,22 @@ export function Testimonial1({
                   <p className="mb-8 max-w-4xl text-lg font-normal md:px-8 lg:text-2xl">
                     &ldquo;{testimonial.text}&rdquo;
                   </p>
-                  {testimonial.avatar?.src && (
+                  {testimonial.avatar?.src ? (
                     <div className="relative size-24 overflow-hidden rounded-full">
                       <img
                         className="absolute inset-0 size-full object-cover"
                         src={testimonial.avatar.src}
                         alt={testimonial.avatar.alt ?? testimonial.name}
                       />
+                    </div>
+                  ) : (
+                    <div className="flex size-24 items-center justify-center rounded-full bg-emerald-500/15 text-2xl font-bold text-emerald-600 dark:text-emerald-300">
+                      {testimonial.name
+                        .split(" ")
+                        .map((w) => w[0])
+                        .slice(0, 2)
+                        .join("")
+                        .toUpperCase()}
                     </div>
                   )}
                   <p className="mt-4 text-sm font-medium md:text-lg">

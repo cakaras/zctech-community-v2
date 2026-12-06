@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import QRCode from 'qrcode';
-import { events, getEventEffectiveStatus, isEventRegistrationClosed } from '@/lib/content';
+import { getEventEffectiveStatus, isEventRegistrationClosed } from '@/lib/content';
+import { getEventBySlug } from '@/lib/events-store';
 import {
   findRegistrationByEmail,
   saveRegistration,
   getRegistrationCountByEvent,
   type EventRegistration,
 } from '@/lib/db';
-import { sendEventTicketEmail } from '@/lib/mail';
+import { sendEventTicketEmail, type TicketContext } from '@/lib/mail';
+import type { Event } from '@/lib/types';
+import { formatDateTimeWITA } from '@/lib/date';
 
 function generateTicketId(prefix: string = 'ZCT'): string {
   const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -16,6 +19,16 @@ function generateTicketId(prefix: string = 'ZCT'): string {
     rand += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return `${prefix}-2026-${rand}`;
+}
+
+function ticketContext(event: Event): TicketContext {
+  return {
+    event,
+    online:
+      event.mode === 'online'
+        ? { meetingLink: event.meetingLink }
+        : undefined,
+  };
 }
 
 export async function POST(request: NextRequest) {
@@ -64,7 +77,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 4. Validasi event
-    const event = events.find((e) => e.slug === eventSlug);
+    const event = await getEventBySlug(eventSlug, { includePrivate: true });
     if (!event) {
       return NextResponse.json({ error: 'Kegiatan tidak ditemukan.' }, { status: 404 });
     }
@@ -81,7 +94,7 @@ export async function POST(request: NextRequest) {
     const existing = await findRegistrationByEmail(eventSlug, email);
     if (existing) {
       // Re-kirim email jika diminta
-      sendEventTicketEmail(existing).catch((err) =>
+      sendEventTicketEmail(existing, ticketContext(event)).catch((err) =>
         console.error('Failed to resend existing ticket email:', err)
       );
 
@@ -155,7 +168,7 @@ export async function POST(request: NextRequest) {
 
     // 9. Kirim email bukti pendaftaran Traveloka-style
     // Menjalankan pengiriman email secara asinkron agar respon cepat
-    sendEventTicketEmail(newRegistration).catch((err) =>
+    sendEventTicketEmail(newRegistration, ticketContext(event)).catch((err) =>
       console.error('Background send ticket email error:', err)
     );
 

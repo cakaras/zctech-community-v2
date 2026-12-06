@@ -4,18 +4,17 @@ import Link from 'next/link';
 import { ArrowLeft, Clock, User } from 'lucide-react';
 import { JsonLd } from '@/components/shared/json-ld';
 import { CopyButton } from '@/components/shared/copy-button';
-import { posts, siteConfig, team } from '@/lib/content';
+import { siteConfig, team } from '@/lib/content';
+import { getPosts, getPostBySlug } from '@/lib/posts-store';
 import { formatEventDateWITA } from '@/lib/date';
 
 type Params = Promise<{ slug: string }>;
 
-export async function generateStaticParams() {
-  return posts.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const post = posts.find((p) => p.slug === slug);
+  const post = await getPostBySlug(slug);
   if (!post) return { title: 'Artikel tidak ditemukan' };
   return {
     title: post.title,
@@ -26,8 +25,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function BlogDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const post = posts.find((p) => p.slug === slug);
+  const post = await getPostBySlug(slug);
   if (!post) notFound();
+  const posts = await getPosts();
 
   const shareUrl = `${siteConfig.url}/blog/${post.slug}`;
   const related = posts

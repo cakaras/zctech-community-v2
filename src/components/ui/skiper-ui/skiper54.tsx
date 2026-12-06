@@ -123,31 +123,30 @@ const Carousel_006 = ({
           : []
       }
     >
-      <CarouselContent className="flex h-[420px] w-full">
+      <CarouselContent className="flex w-full items-start pb-14">
         {images.map((img, index) => (
           <CarouselItem
             key={index}
-            className="relative flex h-[81.5%] w-full basis-[73%] items-center justify-center sm:basis-[50%] md:basis-[30%] lg:basis-[25%] xl:basis-[21%]"
+            className="relative flex w-full basis-[88%] items-center justify-center sm:basis-[72%] md:basis-[58%] lg:basis-[48%] xl:basis-[42%]"
           >
             <motion.div
               initial={false}
               animate={{
                 clipPath:
                   current !== index
-                    ? "inset(15% 0 15% 0 round 2rem)"
-                    : "inset(0 0 0 0 round 2rem)",
+                    ? "inset(10% 0 10% 0 round 1rem)"
+                    : "inset(0 0 0 0 round 1rem)",
               }}
               style={{ willChange: 'clip-path' }}
-              className="h-full w-full overflow-hidden rounded-3xl"
+              className="w-full overflow-hidden rounded-2xl border border-border bg-muted"
             >
-              <div className="relative h-full w-full border border-border">
-                <img
-                  src={img.src}
-                  alt={img.alt}
-                  loading="lazy"
-                  className="h-full w-full scale-105 object-cover"
-                />
-              </div>
+              {/* box follows the photo's own aspect ratio, nothing cropped or padded */}
+              <img
+                src={img.src}
+                alt={img.alt}
+                loading="lazy"
+                className="block h-auto w-full"
+              />
             </motion.div>
             <AnimatePresence mode="wait">
               {current === index && (
@@ -155,7 +154,7 @@ const Carousel_006 = ({
                   initial={{ opacity: 0, filter: "blur(10px)" }}
                   animate={{ opacity: 1, filter: "blur(0px)" }}
                   transition={{ duration: 0.5 }}
-                  className="absolute bottom-0 left-2 flex h-[14%] w-full translate-y-full items-center justify-center p-2 text-center font-medium tracking-tight text-muted-foreground/50"
+                  className="absolute bottom-0 left-2 flex h-12 w-full translate-y-full items-center justify-center p-2 text-center font-medium tracking-tight text-muted-foreground/50"
                 >
                   {img.title}
                 </motion.div>

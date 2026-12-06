@@ -1,9 +1,10 @@
-import { siteConfig, posts } from '@/lib/content';
+import { siteConfig } from '@/lib/content';
+import { getPosts } from '@/lib/posts-store';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const sorted = [...posts].sort(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-  );
+  const sorted = await getPosts();
 
   const items = sorted
     .map(

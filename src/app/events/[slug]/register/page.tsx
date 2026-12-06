@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { events, isEventRegistrationClosed } from '@/lib/content';
+import { isEventRegistrationClosed } from '@/lib/content';
+import { getEventBySlug } from '@/lib/events-store';
 import { getRegistrationCountByEvent } from '@/lib/db';
 import { RegisterFormClient } from './register-form-client';
 
@@ -11,7 +12,7 @@ export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const event = events.find((e) => e.slug === slug);
+  const event = await getEventBySlug(slug);
   if (!event) return { title: 'Pendaftaran Kegiatan Tidak Ditemukan' };
 
   return {
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function EventRegisterPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const event = events.find((e) => e.slug === slug);
+  const event = await getEventBySlug(slug);
 
   if (!event) {
     notFound();

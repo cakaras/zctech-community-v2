@@ -6,6 +6,7 @@ import { Calendar, MapPin, Users } from 'lucide-react';
 import { getEventEffectiveStatus, isEventRegistrationClosed } from '@/lib/content';
 import { formatEventWithTimeWITA } from '@/lib/date';
 import type { Event } from '@/lib/types';
+import { Reveal } from '@/components/ui/reveal';
 
 export function EventsList({ events }: { events: Event[] }) {
   if (events.length === 0) {
@@ -19,10 +20,10 @@ export function EventsList({ events }: { events: Event[] }) {
   const formatDate = (iso: string) => formatEventWithTimeWITA(iso);
 
   return (
-    <section className="w-full bg-background px-4 py-16 sm:px-6 lg:px-8">
+    <section className="w-full px-4 py-16 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="grid gap-6 sm:grid-cols-2">
-          {events.map((event) => {
+          {events.map((event, index) => {
             const effectiveStatus = getEventEffectiveStatus(event);
             const isCompleted = effectiveStatus === 'completed';
             const isClosed = isEventRegistrationClosed(event);
@@ -34,8 +35,10 @@ export function EventsList({ events }: { events: Event[] }) {
             return (
               <motion.div
                 key={event.slug}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0, y: 60, scale: 0.92, filter: 'blur(10px)' }}
+                whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.8, delay: (index % 2) * 0.12, ease: [0.22, 1, 0.36, 1] }}
                 className={`group overflow-hidden rounded-2xl border transition-all ${
                   isCompleted
                     ? 'border-border/60 bg-card/60 opacity-80 filter grayscale hover:grayscale-0 hover:opacity-100'
@@ -73,6 +76,7 @@ export function EventsList({ events }: { events: Event[] }) {
                   </span>
                 </div>
                 <div className="p-5 sm:p-6">
+                  <Reveal delay={0.3}>
                   <h3 className={`text-lg font-bold transition ${
                     isCompleted
                       ? 'text-muted-foreground group-hover:text-foreground'
@@ -80,7 +84,11 @@ export function EventsList({ events }: { events: Event[] }) {
                   }`}>
                     {event.title}
                   </h3>
+                  </Reveal>
+                  <Reveal delay={0.4}>
                   <p className="mt-2 line-clamp-2 text-sm text-muted-foreground leading-relaxed">{event.description}</p>
+                  </Reveal>
+                  <Reveal delay={0.5} direction="left">
                   <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 font-medium">
                       <Calendar className="h-3.5 w-3.5 text-emerald-500" />
@@ -97,6 +105,8 @@ export function EventsList({ events }: { events: Event[] }) {
                       </span>
                     )}
                   </div>
+                  </Reveal>
+                  <Reveal delay={0.6} direction="zoom">
                   <div className="mt-5 flex items-center justify-between pt-3 border-t border-border/50">
                     <Link
                       href={`/events/${event.slug}`}
@@ -126,6 +136,7 @@ export function EventsList({ events }: { events: Event[] }) {
                       )
                     )}
                   </div>
+                  </Reveal>
                 </div>
               </motion.div>
             );

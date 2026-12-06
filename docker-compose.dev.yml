@@ -1,0 +1,8 @@
+# Untuk pengembangan di komputer sendiri (npm run dev di luar Docker):
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres minio
+# Membuka Postgres di 127.0.0.1:5432 (hanya dari komputer ini). JANGAN dipakai di server produksi.
+services:
+  postgres:
+    networks: !override [backend, public]
+    ports:
+      - "127.0.0.1:5432:5432"

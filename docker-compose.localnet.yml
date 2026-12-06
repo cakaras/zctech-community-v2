@@ -1,0 +1,13 @@
+# Khusus komputer dev ini: subnet jaringan Docker dipindah agar tidak bentrok dengan bridge sisa
+# (br-1bfae543e9eb 172.18.0.0/16 dan br-99e18b782987 172.19.0.0/16) yang membuat host tidak bisa
+# menjangkau container. Aktif lewat COMPOSE_FILE di .env. Hapus file ini dan baris COMPOSE_FILE
+# setelah bridge sisa hilang (reboot, atau: sudo ip link delete br-99e18b782987 br-1bfae543e9eb).
+networks:
+  public:
+    ipam:
+      config:
+        - subnet: 172.28.10.0/24
+  backend:
+    ipam:
+      config:
+        - subnet: 172.28.11.0/24

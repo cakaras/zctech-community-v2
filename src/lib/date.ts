@@ -121,3 +121,18 @@ export function formatEventWithTimeWITA(dateOrIso: string | Date | null | undefi
     return '-';
   }
 }
+
+/** ISO → nilai input datetime-local (YYYY-MM-DDTHH:mm) dalam WITA (UTC+8, tanpa DST). */
+export function toWitaInputValue(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return new Date(d.getTime() + 8 * 3600 * 1000).toISOString().slice(0, 16);
+}
+
+/** Rentang jam kegiatan: "14.00 - 16.30 WITA" (atau "14.00 WITA" bila tanpa jam selesai). */
+export function formatEventTimeRangeWITA(startIso: string, endIso?: string | null): string {
+  const t = (iso: string) =>
+    new Intl.DateTimeFormat('id-ID', { timeZone: TIMEZONE_WITA, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+  return endIso ? `${t(startIso)} - ${t(endIso)} WITA` : `${t(startIso)} WITA`;
+}

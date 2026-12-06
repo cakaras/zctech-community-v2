@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRegistrationById, checkInRegistration } from '@/lib/db';
-
-const VALID_PINS = ['zctech2026', 'amin123', 'admin'];
+import { getEventBySlug } from '@/lib/events-store';
+import { isValidCommitteePin } from '@/lib/committee';
 
 function isAuthorized(request: NextRequest, bodyPin?: string): boolean {
   const pinHeader = request.headers.get('x-admin-pin');
@@ -9,7 +9,7 @@ function isAuthorized(request: NextRequest, bodyPin?: string): boolean {
   const pinQuery = searchParams.get('pin');
   const pin = pinHeader || pinQuery || bodyPin;
 
-  return Boolean(pin && VALID_PINS.includes(pin.trim()));
+  return isValidCommitteePin(pin);
 }
 
 export async function GET(request: NextRequest) {
@@ -25,7 +25,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Tiket tidak ditemukan atau tidak valid.' }, { status: 404 });
   }
 
-  return NextResponse.json({ success: true, registration });
+  // Rincian kegiatan untuk ditampilkan di halaman tiket (data publik; tanpa link meeting)
+  const ev = await getEventBySlug(registration.eventSlug);
+  const event = ev
+    ? { title: ev.title, eventDate: ev.eventDate, endDate: ev.endDate, location: ev.location, mode: ev.mode }
+    : null;
+
+  return NextResponse.json({ success: true, registration, event });
 }
 
 export async function POST(request: NextRequest) {

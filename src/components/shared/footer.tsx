@@ -6,12 +6,12 @@ const footerLinks = [
   { href: '/about', label: 'Tentang' },
   { href: '/events', label: 'Kegiatan' },
   { href: '/blog', label: 'Blog' },
-  { href: '/contact', label: 'Kontak' },
+  { href: '/leaderboard', label: 'Leaderboard' },
 ];
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-muted px-4 py-16 sm:px-6 lg:px-8">
+    <footer className="relative z-10 border-t border-border bg-muted px-4 py-16 sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-3">
         <div>
           <Link href="/" className="flex items-center">
@@ -48,6 +48,12 @@ export function Footer() {
               </a>
             ))}
           </div>
+          <a
+            href={`mailto:${siteConfig.email}`}
+            className="mt-4 inline-block text-sm text-muted-foreground transition hover:text-foreground"
+          >
+            {siteConfig.email}
+          </a>
           <p className="mt-6 text-sm text-muted-foreground">
             © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
           </p>

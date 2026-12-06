@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { MessageCircle, Users } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { siteConfig } from '@/lib/content';
+import { Reveal } from '@/components/ui/reveal';
 
 interface DiscordData {
   memberCount: number | null;
@@ -32,24 +33,24 @@ export function DiscordCTA() {
   }, []);
 
   return (
-    <section className="relative w-full overflow-hidden bg-background px-4 py-24 sm:px-6 lg:px-8">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-emerald-500/10 via-background to-background dark:from-emerald-900/20" />
+    <section className="relative w-full overflow-hidden bg-transparent px-4 py-24 sm:px-6 lg:px-8">
+      <div className="relative mx-auto flex max-w-5xl flex-col items-center text-center">
+        <Reveal direction="zoom" duration={0.9}>
+          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">
+            <MessageCircle className="h-8 w-8" />
+          </div>
+        </Reveal>
 
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="relative mx-auto flex max-w-5xl flex-col items-center text-center"
-      >
-        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">
-          <MessageCircle className="h-8 w-8" />
-        </div>
+        <Reveal direction="blur" delay={0.1}>
+          <h2 className="text-3xl font-bold text-foreground sm:text-5xl">Gabung Komunitas Discord</h2>
+        </Reveal>
+        <Reveal delay={0.2}>
+          <p className="mt-4 max-w-2xl text-muted-foreground">
+            Jadilah bagian dari ekosistem talenta cybersecurity Indonesia. Diskusi, tanya jawab, dan ikut event langsung di Discord.
+          </p>
+        </Reveal>
 
-        <h2 className="text-3xl font-bold text-foreground sm:text-5xl">Gabung Komunitas Discord</h2>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          Jadilah bagian dari ekosistem talenta cybersecurity Indonesia. Diskusi, tanya jawab, dan ikut event langsung di Discord.
-        </p>
-
+        <Reveal delay={0.3}>
         <div className="mt-8 flex items-center gap-6">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Users className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
@@ -67,7 +68,9 @@ export function DiscordCTA() {
             </div>
           )}
         </div>
+        </Reveal>
 
+        <Reveal direction="zoom" delay={0.4}>
         <a
           href={siteConfig.discordInvite}
           target="_blank"
@@ -77,9 +80,11 @@ export function DiscordCTA() {
           Gabung Discord
           <MessageCircle className="h-4 w-4" />
         </a>
+        </Reveal>
 
         {data.guildId && (
-          <div className="mt-8 w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-muted p-2 backdrop-blur">
+          <Reveal direction="up" delay={0.2} className="mt-8 w-full max-w-2xl">
+          <div className="w-full overflow-hidden rounded-2xl border border-border bg-muted p-2 backdrop-blur">
             <iframe
               src={`https://discord.com/widget?id=${data.guildId}&theme=${resolvedTheme === 'light' ? 'light' : 'dark'}`}
               width="100%"
@@ -89,8 +94,9 @@ export function DiscordCTA() {
               className="rounded-xl"
             />
           </div>
+          </Reveal>
         )}
-      </motion.div>
+      </div>
     </section>
   );
 }

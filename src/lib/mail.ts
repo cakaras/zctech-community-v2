@@ -1,24 +1,48 @@
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 import type { EventRegistration } from './db';
-import { formatDateTimeWITA } from './date';
+import { formatDateTimeWITA, formatEventFullDateWITA, TIMEZONE_WITA } from './date';
+import type { Event } from './types';
 
-const SMTP_HOST = process.env.SMTP_HOST || 'smtp.gmail.com';
-const SMTP_PORT = Number(process.env.SMTP_PORT) || 587;
-const SMTP_USER = process.env.SMTP_USER || 'cakaras2150@gmail.com';
-const SMTP_PASS = process.env.SMTP_PASS || 'plbz bsbw yuvx oemw';
-const SMTP_FROM = process.env.SMTP_FROM || '"ZCTech Community" <cakaras2150@gmail.com>';
+// Konfigurasi SMTP HANYA dari environment (.env). Tidak ada nilai cadangan di kode.
+// Wajib: SMTP_HOST, SMTP_USER, SMTP_PASS. Opsional: SMTP_PORT (default 465), SMTP_FROM.
+type Mailer = { transporter: Transporter; from: string };
+let cached: Mailer | null | undefined;
+let warned = false;
 
-const transporter = nodemailer.createTransport({
-  host: SMTP_HOST,
-  port: SMTP_PORT,
-  secure: SMTP_PORT === 465,
-  auth: {
-    user: SMTP_USER,
-    pass: SMTP_PASS,
-  },
-});
+function getMailer(): Mailer | null {
+  if (cached !== undefined) return cached;
+  const host = process.env.SMTP_HOST?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS;
+  if (!host || !user || !pass) {
+    if (!warned) {
+      console.error('[EMAIL] SMTP belum dikonfigurasi: isi SMTP_HOST, SMTP_USER, dan SMTP_PASS di .env. Email tidak dikirim.');
+      warned = true;
+    }
+    return null; // tidak di-cache: konfigurasi yang baru diisi langsung terbaca setelah restart
+  }
+  const port = Number(process.env.SMTP_PORT) || 465;
+  cached = {
+    transporter: nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } }),
+    from: process.env.SMTP_FROM?.trim() || `"ZCTech Community" <${user}>`,
+  };
+  return cached;
+}
 
-export function generateTravelokaTicketHtml(reg: EventRegistration): string {
+/** Info tambahan di e-tiket untuk kegiatan online (menggantikan petunjuk check-in di lokasi). */
+export interface OnlineTicketInfo { meetingLink?: string }
+
+/** Rincian kegiatan yang ditampilkan di e-tiket (diambil dari data kegiatan, bukan teks tetap). */
+export interface TicketContext {
+  event?: Pick<Event, 'eventDate' | 'endDate' | 'location' | 'speaker' | 'topics' | 'price'>;
+  online?: OnlineTicketInfo;
+}
+
+const hhmm = (iso: string) =>
+  new Intl.DateTimeFormat('id-ID', { timeZone: TIMEZONE_WITA, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+
+export function generateTravelokaTicketHtml(reg: EventRegistration, ctx: TicketContext = {}): string {
+  const { event, online } = ctx;
   const verifyUrl = `https://community.zctech.id/events/verify?ticket=${encodeURIComponent(reg.id)}`;
 
   return `<!DOCTYPE html>
@@ -209,24 +233,45 @@ export function generateTravelokaTicketHtml(reg: EventRegistration): string {
     <div class="ticket-card">
       <!-- Header -->
       <div class="header">
-        <span class="badge-status">✓ TERKONFIRMASI / CONFIRMED</span>
+        <span class="badge-status">${online ? '💻 KEGIATAN ONLINE &bull; TERKONFIRMASI' : '✓ TERKONFIRMASI / CONFIRMED'}</span>
         <h1 class="header-title">${reg.eventTitle}</h1>
-        <p class="header-subtitle">ZCTech Community &bull; Official Event Pass & Registration Receipt</p>
+        <p class="header-subtitle">ZCTech Community &bull; ${online ? 'Online Event Registration Confirmation' : 'Official Event Pass & Registration Receipt'}</p>
       </div>
 
       <!-- Booking / Ticket ID Box -->
       <div class="booking-box">
         <div>
-          <div class="booking-label">KODE PENDAFTARAN / TICKET ID</div>
+          <div class="booking-label">${online ? 'KODE PENDAFTARAN' : 'KODE PENDAFTARAN / TICKET ID'}</div>
           <div class="booking-code">${reg.id}</div>
         </div>
         <div style="text-align: right;">
-          <div class="booking-label">STATUS TIKET</div>
-          <div style="font-size: 14px; font-weight: 800; color: #10b981; margin-top: 4px;">FREE PASS (GRATIS)</div>
+          <div class="booking-label">${online ? 'BIAYA' : 'STATUS TIKET'}</div>
+          <div style="font-size: 14px; font-weight: 800; color: #10b981; margin-top: 4px;">${event?.price ? esc(event.price) : 'FREE PASS (GRATIS)'}</div>
         </div>
       </div>
 
-      <!-- QR Code Section -->
+      ${
+        online
+          ? `<!-- Online: akses meeting (tanpa QR tiket; absen lewat QR feedback di akhir kegiatan) -->
+      <div class="qr-container">
+        <div style="font-size:13px;font-weight:800;letter-spacing:0.5px;color:#0f172a;">LINK MEETING</div>
+        <div class="qr-hint">
+          ${
+            online.meetingLink
+              ? 'Klik tombol di bawah pada hari kegiatan untuk bergabung. Simpan email ini agar link mudah ditemukan.'
+              : 'Link meeting akan diinformasikan panitia sebelum kegiatan dimulai. Pantau email dan WhatsApp Anda.'
+          }
+        </div>
+        ${
+          online.meetingLink
+            ? `<div style="margin-top: 14px;">
+          <a href="${esc(online.meetingLink)}" target="_blank" class="btn-verify">Gabung Kegiatan Online &rarr;</a>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:#64748b;word-break:break-all;">${esc(online.meetingLink)}</div>`
+            : ''
+        }
+      </div>`
+          : `<!-- QR Code Section -->
       <div class="qr-container">
         <img src="cid:ticket_qrcode" alt="QR Code Tiket: ${reg.id}" width="170" height="170" class="qr-image" style="display: inline-block; width: 170px; height: 170px; border: 6px solid #f8fafc; border-radius: 12px;" />
         <div class="qr-hint">
@@ -235,32 +280,45 @@ export function generateTravelokaTicketHtml(reg: EventRegistration): string {
         <div style="margin-top: 14px;">
           <a href="${verifyUrl}" target="_blank" class="btn-verify">Buka Tiket & QR di Web &rarr;</a>
         </div>
-      </div>
+      </div>`
+      }
 
       <!-- Event Details -->
       <div class="details-section">
         <div class="section-title">RINCIAN KEGIATAN</div>
         <table class="info-table">
-          <tr>
+          ${
+            event
+              ? `<tr>
             <td class="info-label">🗓️ Hari / Tanggal</td>
-            <td class="info-value">Selasa, 15 September 2026</td>
+            <td class="info-value">${esc(formatEventFullDateWITA(event.eventDate))}</td>
           </tr>
           <tr>
             <td class="info-label">⏰ Waktu Acara</td>
-            <td class="info-value">14.00 - 16.30 WITA</td>
+            <td class="info-value">${hhmm(event.eventDate)}${event.endDate ? ` - ${hhmm(event.endDate)}` : ''} WITA</td>
           </tr>
           <tr>
-            <td class="info-label">📍 Lokasi / Tempat</td>
-            <td class="info-value">Aula Kampus Politani Samarinda</td>
+            <td class="info-label">${online ? '💻 Platform' : '📍 Lokasi / Tempat'}</td>
+            <td class="info-value">${esc(event.location)}</td>
           </tr>
-          <tr>
+          ${
+            event.speaker
+              ? `<tr>
             <td class="info-label">🎙️ Pemateri</td>
-            <td class="info-value">Muhammad Kevin Adli Pratama</td>
-          </tr>
-          <tr>
-            <td class="info-label">💡 Topik Seminar</td>
-            <td class="info-value">Cybersecurity Seminar, Live Ethical Hacking Demo, & Smart Agriculture (IoT)</td>
-          </tr>
+            <td class="info-value">${esc(event.speaker)}</td>
+          </tr>`
+              : ''
+          }
+          ${
+            event.topics && event.topics.length
+              ? `<tr>
+            <td class="info-label">💡 Topik</td>
+            <td class="info-value">${esc(event.topics.join(', '))}</td>
+          </tr>`
+              : ''
+          }`
+              : ''
+          }
         </table>
 
         <div class="section-title">DATA PESERTA (ATTENDEE)</div>
@@ -302,12 +360,22 @@ export function generateTravelokaTicketHtml(reg: EventRegistration): string {
 
       <!-- Notice / Traveloka Style Guidelines -->
       <div class="notice-box">
-        <div class="notice-title">📌 PETUNJUK PENTING KEHADIRAN (CHECK-IN)</div>
+        ${
+          online
+            ? `<div class="notice-title">📌 KEGIATAN ONLINE: CARA ABSEN</div>
+        <p class="notice-text">
+          1. Bergabung ke kegiatan lewat link meeting di atas, sebaiknya 10 menit sebelum dimulai.<br>
+          2. Di akhir kegiatan, panitia menampilkan <strong>QR Code feedback &amp; absen</strong> di layar.<br>
+          3. Scan QR tersebut, isi formulir dengan <strong>email yang sama dengan saat mendaftar</strong>, lalu kirim. Kehadiran Anda otomatis tercatat.<br>
+          4. Peserta yang tercatat hadir berhak memperoleh <strong>Free E-Certificate</strong>.
+        </p>`
+            : `<div class="notice-title">📌 PETUNJUK PENTING KEHADIRAN (CHECK-IN)</div>
         <p class="notice-text">
           1. Mohon hadir 15 menit sebelum acara dimulai untuk registrasi ulang.<br>
           2. Cukup tunjukkan bukti email ini atau QR code langsung dari layar handphone Anda kepada panitia di pintu masuk.<br>
           3. Peserta yang hadir berhak memperoleh <strong>Free E-Certificate</strong> dan akses <strong>Interactive Platform Showcase</strong>.
-        </p>
+        </p>`
+        }
       </div>
 
       <!-- Footer -->
@@ -322,9 +390,9 @@ export function generateTravelokaTicketHtml(reg: EventRegistration): string {
 </html>`;
 }
 
-export async function sendEventTicketEmail(registration: EventRegistration): Promise<boolean> {
+export async function sendEventTicketEmail(registration: EventRegistration, ctx: TicketContext = {}): Promise<boolean> {
   try {
-    const htmlContent = generateTravelokaTicketHtml(registration);
+    const htmlContent = generateTravelokaTicketHtml(registration, ctx);
 
     // Extract base64 image data to buffer for inline CID attachment (Gmail compliant)
     const qrBase64 = registration.qrCodeDataUrl.includes(',')
@@ -332,22 +400,30 @@ export async function sendEventTicketEmail(registration: EventRegistration): Pro
       : registration.qrCodeDataUrl;
     const qrBuffer = Buffer.from(qrBase64, 'base64');
 
+    const mailer = getMailer();
+    if (!mailer) return false;
+
     const mailOptions = {
-      from: SMTP_FROM,
+      from: mailer.from,
       to: registration.email,
-      subject: `[E-Tiket Resmi] Bukti Pendaftaran ${registration.eventTitle} - ${registration.id}`,
+      subject: ctx.online
+        ? `[Konfirmasi Pendaftaran] ${registration.eventTitle} (Online) - ${registration.id}`
+        : `[E-Tiket Resmi] Bukti Pendaftaran ${registration.eventTitle} - ${registration.id}`,
       html: htmlContent,
-      attachments: [
-        {
-          filename: `qrcode-${registration.id}.png`,
-          content: qrBuffer,
-          cid: 'ticket_qrcode',
-          contentType: 'image/png',
-        },
-      ],
+      // Kegiatan online tidak memakai QR tiket, jadi tidak ada lampiran.
+      attachments: ctx.online
+        ? []
+        : [
+            {
+              filename: `qrcode-${registration.id}.png`,
+              content: qrBuffer,
+              cid: 'ticket_qrcode',
+              contentType: 'image/png',
+            },
+          ],
     };
 
-    const info = await transporter.sendMail(mailOptions);
+    const info = await mailer.transporter.sendMail(mailOptions);
     console.log(`[EMAIL SENT] Ticket ${registration.id} sent to ${registration.email}. MessageId: ${info.messageId}`);
     return true;
   } catch (error) {
@@ -355,3 +431,5 @@ export async function sendEventTicketEmail(registration: EventRegistration): Pro
     return false;
   }
 }
+
+const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

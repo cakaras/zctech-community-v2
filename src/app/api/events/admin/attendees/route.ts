@@ -1,22 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import * as XLSX from 'xlsx';
-import { getRegistrations, checkInRegistration, deleteRegistration, resetCheckInRegistration } from '@/lib/db';
+import { getRegistrations, getFeedbackByEvent, getRegistrationById, checkInRegistration, deleteRegistration, resetCheckInRegistration } from '@/lib/db';
 import { formatDateTimeWITA } from '@/lib/date';
+import { isValidCommitteePin } from '@/lib/committee';
+import { isAdmin } from '@/lib/session';
+import { events } from '@/lib/content';
+import { formatEventFullDateWITA } from '@/lib/date';
 
-const VALID_PINS = ['zctech2026', 'amin123', 'admin'];
-
-function isAuthorized(request: NextRequest): boolean {
+// Diizinkan untuk panitia ber-PIN, atau admin yang sedang login (cookie sesi).
+async function isAuthorized(request: NextRequest): Promise<boolean> {
   const pinHeader = request.headers.get('x-admin-pin');
   const { searchParams } = new URL(request.url);
   const pinQuery = searchParams.get('pin');
   const pin = pinHeader || pinQuery;
 
-  return Boolean(pin && VALID_PINS.includes(pin.trim()));
+  if (isValidCommitteePin(pin)) return true;
+  return isAdmin();
 }
 
 export async function GET(request: NextRequest) {
-  if (!isAuthorized(request)) {
-    return NextResponse.json({ error: 'Akses ditolak. PIN panitia salah.' }, { status: 401 });
+  if (!(await isAuthorized(request))) {
+    return NextResponse.json({ error: 'Akses ditolak. Login admin atau PIN panitia tidak valid.' }, { status: 401 });
   }
 
   const { searchParams } = new URL(request.url);
@@ -69,6 +73,25 @@ export async function GET(request: NextRequest) {
 
     XLSX.utils.book_append_sheet(wb, wsParticipants, 'Daftar Peserta');
 
+    // Sheet Feedback (kegiatan online yang memakai QR feedback + absen)
+    if (eventSlug) {
+      const fb = await getFeedbackByEvent(eventSlug);
+      if (fb.length > 0) {
+        const wsFb = XLSX.utils.json_to_sheet(fb.map((f, i) => ({
+          'No': i + 1,
+          'Nama Lengkap': f.fullName,
+          'Email': f.email,
+          'Asal Institusi': f.institution,
+          'Penilaian (1-5)': f.rating,
+          'Paling Bermanfaat': f.liked || '-',
+          'Saran': f.suggestion || '-',
+          'Waktu Kirim (WITA)': formatDateTimeWITA(f.createdAt),
+        })));
+        wsFb['!cols'] = [{ wch: 6 }, { wch: 30 }, { wch: 32 }, { wch: 30 }, { wch: 16 }, { wch: 50 }, { wch: 50 }, { wch: 25 }];
+        XLSX.utils.book_append_sheet(wb, wsFb, 'Feedback');
+      }
+    }
+
     // Sheet 2: Ringkasan & Statistik Panitia
     const totalCount = registrations.length;
     const attendedCount = registrations.filter((r) => r.status === 'attended').length;
@@ -89,10 +112,11 @@ export async function GET(request: NextRequest) {
         !r.category.toLowerCase().includes('guru')
     ).length;
 
+    const ev = eventSlug ? events.find((e) => e.slug === eventSlug) : undefined;
     const summaryRows = [
-      { 'Indikator': 'Nama Kegiatan', 'Keterangan': 'TECH-FUTURE EXPO 2026' },
-      { 'Indikator': 'Jadwal Acara', 'Keterangan': 'Selasa, 15 September 2026 (14.00 - 16.30 WITA)' },
-      { 'Indikator': 'Lokasi Pelaksanaan', 'Keterangan': 'Aula Kampus Politani Samarinda' },
+      { 'Indikator': 'Nama Kegiatan', 'Keterangan': ev?.title ?? 'Semua Kegiatan' },
+      { 'Indikator': 'Jadwal Acara', 'Keterangan': ev ? formatEventFullDateWITA(ev.eventDate) : '-' },
+      { 'Indikator': 'Lokasi Pelaksanaan', 'Keterangan': ev?.location ?? '-' },
       { 'Indikator': 'Waktu Ekspor Laporan', 'Keterangan': formatDateTimeWITA(new Date().toISOString()) },
       { 'Indikator': '------------------------', 'Keterangan': '------------------------' },
       { 'Indikator': 'Total Pendaftar', 'Keterangan': `${totalCount} orang` },
@@ -179,8 +203,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAuthorized(request)) {
-    return NextResponse.json({ error: 'Akses ditolak. PIN panitia salah.' }, { status: 401 });
+  if (!(await isAuthorized(request))) {
+    return NextResponse.json({ error: 'Akses ditolak. Login admin atau PIN panitia tidak valid.' }, { status: 401 });
   }
 
   try {
@@ -204,6 +228,18 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    // Bila scan dilakukan di halaman satu kegiatan, tiket kegiatan lain harus ditolak.
+    const scopeSlug = typeof body.eventSlug === 'string' ? body.eventSlug : '';
+    if (scopeSlug) {
+      const existing = await getRegistrationById(ticketId);
+      if (existing && existing.eventSlug.toLowerCase() !== scopeSlug.toLowerCase()) {
+        return NextResponse.json(
+          { error: `Tiket ini milik kegiatan lain: ${existing.eventTitle}.` },
+          { status: 409 }
+        );
+      }
+    }
+
     const updated = await checkInRegistration(ticketId);
     if (!updated) {
       return NextResponse.json({ error: 'Tiket tidak ditemukan.' }, { status: 404 });
@@ -221,8 +257,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!isAuthorized(request)) {
-    return NextResponse.json({ error: 'Akses ditolak. PIN panitia salah.' }, { status: 401 });
+  if (!(await isAuthorized(request))) {
+    return NextResponse.json({ error: 'Akses ditolak. Login admin atau PIN panitia tidak valid.' }, { status: 401 });
   }
 
   try {

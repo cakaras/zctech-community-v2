@@ -18,6 +18,12 @@ export interface Event {
   currentParticipants?: number;
   speaker?: string;
   price?: string;
+  /** offline = tiket QR discan panitia; online = panitia menampilkan QR feedback + absen */
+  mode?: 'offline' | 'online';
+  /** link Zoom/Meet/dll (hanya untuk online) */
+  meetingLink?: string;
+  /** menit setelah jam selesai ketika QR feedback/absen ditutup (default 240) */
+  attendanceCloseAfterEndMin?: number;
   topics?: string[];
   benefits?: string[];
 }

@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { EventRegistration } from '@/lib/db';
-import { formatDateTimeWITA } from '@/lib/date';
+import { formatDateTimeWITA, formatEventFullDateWITA, formatEventTimeRangeWITA } from '@/lib/date';
 
 function TicketVerifyContent() {
   const searchParams = useSearchParams();
@@ -24,6 +24,7 @@ function TicketVerifyContent() {
 
   const [loading, setLoading] = useState(true);
   const [registration, setRegistration] = useState<EventRegistration | null>(null);
+  const [eventInfo, setEventInfo] = useState<{ eventDate: string; endDate?: string; location: string; mode?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Committee check-in states
@@ -49,6 +50,7 @@ function TicketVerifyContent() {
       .then((data) => {
         if (data.success && data.registration) {
           setRegistration(data.registration);
+          setEventInfo(data.event ?? null);
         } else {
           setError(data.error || 'Tiket tidak valid.');
         }
@@ -228,11 +230,15 @@ function TicketVerifyContent() {
             <div className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-emerald-500 shrink-0" />
-                <span className="text-foreground font-semibold">Selasa, 15 September 2026 | 14.00 - 16.30 WITA</span>
+                <span className="text-foreground font-semibold">
+                  {eventInfo
+                    ? `${formatEventFullDateWITA(eventInfo.eventDate)} | ${formatEventTimeRangeWITA(eventInfo.eventDate, eventInfo.endDate)}`
+                    : '-'}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-emerald-500 shrink-0" />
-                <span className="text-foreground font-semibold">Aula Kampus Politani Samarinda</span>
+                <span className="text-foreground font-semibold">{eventInfo?.location ?? '-'}</span>
               </div>
             </div>
           </div>

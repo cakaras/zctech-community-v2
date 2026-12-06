@@ -4,12 +4,14 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Calendar, MapPin, Clock, ArrowRight, Sparkles } from 'lucide-react';
-import { events, getEventEffectiveStatus, isEventRegistrationClosed } from '@/lib/content';
-import { formatEventFullDateWITA } from '@/lib/date';
+import { getEventEffectiveStatus, isEventRegistrationClosed } from '@/lib/content';
+import type { Event } from '@/lib/types';
+import { formatEventFullDateWITA, formatEventTimeRangeWITA } from '@/lib/date';
 
 export function EventPopup() {
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [events, setEvents] = useState<Event[]>([]);
   const [quotaData, setQuotaData] = useState<{
     isQuotaFull: boolean;
     isRegistrationClosed: boolean;
@@ -24,6 +26,16 @@ export function EventPopup() {
 
   const isClosed = quotaData?.isRegistrationClosed ?? (activeEvent ? isEventRegistrationClosed(activeEvent) : false);
   const isQuotaFull = quotaData?.isQuotaFull ?? false;
+
+  // Daftar kegiatan dimuat dari server (dikelola admin lewat menu Kegiatan)
+  useEffect(() => {
+    fetch('/api/events/public')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data?.events)) setEvents(data.events);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -162,7 +174,7 @@ export function EventPopup() {
                   {activeEvent.title}
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 font-medium">
-                  "Cybersecurity & IT Infrastructure Awareness for the Future Generation"
+                  {activeEvent.description}
                 </p>
               </div>
 
@@ -174,7 +186,7 @@ export function EventPopup() {
                 </div>
                 <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/60 px-3 py-2">
                   <Clock className="h-4 w-4 text-emerald-500 shrink-0" />
-                  <span className="font-medium text-foreground">14.00 - 16.30 WITA</span>
+                  <span className="font-medium text-foreground">{formatEventTimeRangeWITA(activeEvent.eventDate, activeEvent.endDate)}</span>
                 </div>
                 <div className="sm:col-span-2 flex items-center gap-2 rounded-xl border border-border/60 bg-muted/60 px-3 py-2">
                   <MapPin className="h-4 w-4 text-emerald-500 shrink-0" />
@@ -190,14 +202,18 @@ export function EventPopup() {
                     <span className="text-foreground font-semibold">{activeEvent.speaker}</span>
                   </div>
                 )}
-                <div className="flex items-start gap-2 text-muted-foreground">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">Topik:</span>
-                  <span>Cybersecurity Seminar, Live Ethical Hacking Demo, & Smart Agriculture (IoT)</span>
-                </div>
-                <div className="flex items-start gap-2 text-muted-foreground">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">Fasilitas:</span>
-                  <span className="text-emerald-500 dark:text-emerald-300 font-semibold">Free E-Certificate & Interactive Showcase</span>
-                </div>
+                {activeEvent.topics && activeEvent.topics.length > 0 && (
+                  <div className="flex items-start gap-2 text-muted-foreground">
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">Topik:</span>
+                    <span>{activeEvent.topics.join(', ')}</span>
+                  </div>
+                )}
+                {activeEvent.benefits && activeEvent.benefits.length > 0 && (
+                  <div className="flex items-start gap-2 text-muted-foreground">
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">Fasilitas:</span>
+                    <span className="text-emerald-500 dark:text-emerald-300 font-semibold">{activeEvent.benefits.join(' & ')}</span>
+                  </div>
+                )}
               </div>
 
               {/* Action Buttons (Mobile First: stacked & tap-friendly) */}
